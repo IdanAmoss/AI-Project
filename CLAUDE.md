@@ -2,63 +2,124 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+---
+
 ## What This Project Does
 
-**CreativeAgent** is a two-agent content & creative suite:
+**AE Assistant Team** is a five-agent sales intelligence system built for Idan, an Account Executive at OneDatAI, running a multi-product data platform portfolio in the Israeli enterprise market.
 
-- **יובל (Yuval)** — a paid-ad creative generator. Accepts a brief (Hebrew or English), selects smart platform/aspect-ratio defaults, and calls **Nano Banana 2** (`gemini-3.1-flash-image-preview` via `@google/genai`) to produce 2K production-ready ad images saved to `output/`.
-- **יעל (Yael)** — a marketing content writer. Accepts a brief and produces ready-to-publish copy (LinkedIn posts, newsletters, ad copy, landing pages) saved as `.md` files to `output/`. When the brief needs a visual, Yael automatically dispatches Yuval and returns a complete `copy + creative` package.
+**Product portfolio:** Alteryx (flagship), Snowflake, Databricks, Qlik, Power BI, MongoDB.
 
-## Setup
+> **Alteryx-first principle.** Alteryx is Idan's primary business and the product he owns and drives. Every agent gives it primary attention: deepest knowledge, dedicated hunting motion, mapped target personas, and messaging kept aligned with the vendor. The rest of the portfolio gets credible-coverage + cross-sell treatment — enough to sell confidently and spot the Alteryx play inside every deal.
 
-```bash
-npm install
-cp .env.example .env   # then add GEMINI_API_KEY
-```
+**Division of labor:** Idan owns everything human — the relationships, the conversations, the judgment in the room, and his own LinkedIn presence. The agent team owns the work *around* those moments: hunting, research, pipeline discipline, staying current, and deliberate practice.
 
-Place 2–6 brand/style reference images (`.png`, `.jpg`, `.jpeg`, `.webp`) in `references/` — they are automatically passed as style context to every Yuval generation call.
+---
 
-For Yael, place 2–6 writing samples (`.md`, `.txt`) in `references/writing/` — she loads them to match your tone of voice.
+## This Is a No-Code Project
 
-## Running
+There are no build steps, no test suite, and no linting. All project logic lives in markdown files — agent definitions, slash commands, skills, and the knowledge base. The only runtime dependency is Claude Code itself.
 
-**Via Claude Code slash commands (preferred):**
-```
-/yuval <creative brief>       # image generation only
-/yael <content brief>         # copy — auto-dispatches Yuval if visual is needed
-```
+`package.json` exists for potential future scripting (`@google/genai`, `dotenv` are available) but has no active scripts right now.
 
-**Direct CLI (Yuval only — Yael runs inside Claude):**
-```bash
-node scripts/generate.mjs \
-  --brief "<brief text>" \
-  --aspect 1:1|9:16|16:9|4:5 \
-  --platform facebook|instagram|story|google|generic \
-  --n <number of variants>
-```
+---
 
-`--brief` is required. All other flags have defaults (`1:1`, `generic`, `1`).
+## Mandatory Session Protocol
+
+**At the start of every task**, invoke the `obsidian-vault-workflow` skill. It reads the relevant `VAULT/` topic file (session history + open questions) before you touch anything, and requires you to append a dated Session Log entry after. This is a hard standing rule — not a judgment call about task size.
+
+---
+
+## Agents
+
+| Agent | Command | Mission |
+|-------|---------|---------|
+| **PULSE** | `/pulse` | Weekly sweep across Alteryx releases, portfolio updates, and data-world trends — tiered briefing with "why it matters / deal use" tags |
+| **SCOUT** | `/scout` | Hunt for Israeli ENT leads in a moment of data-stack change; produce leads with persona + first-touch angle (supervised Chrome session for LinkedIn) |
+| **PREP** | `/prep <company or "this week">` | Meeting prep package: Word brief + HTML discovery doc + MEDDICC gap sheet per upcoming external meeting |
+| **DEALS** | `/deals` | Weekly pipeline pass: next-best-action per deal, stall detection, expansion/cross-sell radar, quota coverage snapshot |
+| **COACH** | `/coach [drill\|debrief <company>\|curriculum]` | Deliberate practice: objection drills, post-meeting MEDDICC debriefs, monthly learning curriculum |
+| **Orchestrator** | `/weekly` | Runs all five agents in sequence, compiles the Sunday Weekly Package with a one-page cover memo |
+
+Each agent file (`.claude/agents/<name>.md`) is self-contained: it specifies which `knowledge/` files to read, which skills to invoke, its full step-by-step workflow, output format, and hard rules. Agents are the source of truth for their own behaviour — do not duplicate logic in commands.
+
+---
+
+## Knowledge Base (`knowledge/`)
+
+All agents read from this directory as their first step. Idan maintains it; agents draft updates for his confirmation and never write files here directly.
+
+| File | Contents |
+|------|----------|
+| `alteryx-value.md` | Core value prop, three-axis narrative, differentiators vs. competitors, vendor messaging |
+| `portfolio.md` | Per-product positioning (5 secondary products), cross-sell triggers |
+| `meddicc.md` | MEDDICC framework + Idan's qualification thresholds and gap patterns |
+| `persona-map.md` | Target personas (Alteryx-first), what they care about, opening lines |
+| `icp.md` | Israeli ENT ICP definition, priority verticals, minimum deal signals, DQ criteria |
+| `active-deal-log.md` | Open pipeline: stage, MEDDICC gaps, champion, EB, next step, last touched |
+| `win-loss.md` | Win/loss patterns, recurring objections + proven responses, closed-lost analysis |
+| `ent-watchlist.md` | Enterprise target watch list (SCOUT seed): company, signal, product angle, priority |
+
+Most files currently contain `[TO FILL]` scaffold sections — Idan needs to port content from a separate Claude.ai project (Alteryx materials, MEDDICC notes, pricing, competitive content). Until filled, agent outputs will be thin.
+
+---
+
+## Existing Skills (do not rebuild or modify)
+
+| Skill | What it does | Key internals |
+|-------|-------------|---------------|
+| `alteryx-meeting-brief` | Web research → Hebrew RTL Word brief | `references/sectors/` — 8 vertical playbooks; `references/roi-anchors.md`; `references/word-brief-guide.md` |
+| `alteryx-discovery-html` | Discovery question doc aligned to the brief → interactive HTML | `references/template.html`; `references/discovery-method.md`; `references/product-strengths.md` |
+| `outlook-meeting-scheduler` | M365 calendar scan → 2–3 available slot options | Read-only connector — cannot create events; Israeli work week defaults (Sun–Thu, 09:00–17:00) |
+| `obsidian-vault-workflow` | Mandatory session read/write protocol for `VAULT/` | See protocol above |
+| `obsidian-markdown` | Obsidian-flavored markdown syntax reference | — |
+| `obsidian-bases` | Obsidian Bases `.base` file authoring | — |
+
+The `alteryx-meeting-brief` skill selects a sector playbook from `references/sectors/` based on the company's industry. PREP agent passes the company name; the skill handles sector detection and research automatically.
+
+---
+
+## Commands
+
+| Command | Usage |
+|---------|-------|
+| `/weekly` | Full Weekly Package (Sunday morning run) |
+| `/pulse` | PULSE only — market and product intelligence sweep |
+| `/scout` | SCOUT only — hunting and lead generation session |
+| `/prep this week` | PREP for all external meetings in the coming week |
+| `/prep <company>` | PREP for a single named account (on-demand) |
+| `/deals` | DEALS pipeline review |
+| `/coach drill` | Interactive objection/discovery/negotiation drill |
+| `/coach debrief <company>` | Post-meeting MEDDICC debrief |
+| `/coach curriculum` | This month's learning theme + reading list |
+
+Commands are thin wrappers (`$ARGUMENTS` forwarded to the agent). All logic is in the agent file.
+
+---
+
+## Output Conventions
+
+- Internal outputs: **English**, saved to `output/`
+- Customer-facing docs (meeting brief, discovery HTML): **Hebrew RTL**, produced by existing skills
+- Weekly Package: `output/weekly-package-YYYY-MM-DD/` with `00-cover-memo.md` + all agent outputs inside
+- Single-agent runs: `output/<agent>-YYYY-MM-DD.md`
+- `output/` is gitignored — created on first agent run
+
+---
+
+## Human-in-the-Loop Rule
+
+Nothing is sent externally without Idan's explicit per-item approval. Agents produce research, drafts, and internal reports only. Claude in Chrome (SCOUT) never posts, comments, or messages autonomously — Idan is present for every LinkedIn session.
+
+---
 
 ## Architecture
 
-| Path | Role |
-|------|------|
-| `scripts/generate.mjs` | Core engine for Yuval — parses CLI args, loads reference images as base64 inline data, builds the design prompt, calls the Gemini image model, writes PNGs to `output/` |
-| `.claude/agents/yuval.md` | Yuval subagent persona — orchestrates brief → prompt expansion → `generate.mjs` invocation → returns output path |
-| `.claude/agents/yael.md` | Yael subagent persona — orchestrates brief → tone loading → copy writing → optional Yuval dispatch → returns `.md` + optional `.png` |
-| `.claude/commands/yuval.md` | `/yuval` slash command — forwards `$ARGUMENTS` to the yuval subagent |
-| `.claude/commands/yael.md` | `/yael` slash command — forwards `$ARGUMENTS` to the yael subagent |
-| `.claude/skills/nano-banana-maker.md` | Supporting skill for Yuval — Hebrew text rendering discipline for Nano Banana 2 |
-| `.claude/skills/content-craft.md` | Supporting skill for Yael — format-specific output structures, quality checklist, golden rules |
-| `references/` | Visual style references (Yuval); not committed |
-| `references/writing/` | Writing tone references for Yael (`.md` / `.txt`); not committed |
-| `output/` | All generated artifacts — PNGs `<YYYYMMDD-HHMM>-<slug>-<n>.png` (Yuval) and `.md` `<YYYYMMDD-HHMM>-<slug>.md` (Yael); gitignored |
-
-## Key Behaviour Details
-
-- **Reference loading**: `generate.mjs` reads every supported image in `references/` and sends them as `inlineData` multipart parts alongside the text prompt. No references → model uses a modern minimal aesthetic.
-- **Prompt construction**: `buildPrompt()` combines the brief, platform hints, aspect ratio, and a style-reference instruction block. The persona is baked into the prompt text itself.
-- **Model**: `gemini-3.1-flash-image-preview` (Nano Banana 2) — called with `generateContent`; requires `config.responseModalities: ["TEXT","IMAGE"]` and `config.imageConfig: { aspectRatio, imageSize: "2K" }`. Image returns as `inlineData` in `response.candidates[].content.parts`.
-- **Yuval agent workflow**: (1) glob references, (2) decode brief → pick platform/aspect, (3) expand brief into a rich design prompt, (4) run `node scripts/generate.mjs`, (5) return file path + design decisions.
-- **Yael agent workflow**: (1) glob `references/writing/` for tone samples, (2) decode brief → pick format/tone/goal, (3) write full copy + variants following `content-craft.md`, (4) save `.md` to `output/`, (5) if visual is needed — build design brief and dispatch `yuval` via the Agent tool, (6) return copy + image paths + decision summary.
-- **Product separation**: Yael owns strategy + words; Yuval owns visual + execution. Yael passes Yuval exact verbatim headline/CTA text — never "something similar".
+```
+knowledge/               — sales knowledge base (8 markdown files, Idan maintains)
+.claude/agents/          — agent persona definitions (6 files)
+.claude/commands/        — slash commands routing to agents (6 files)
+.claude/skills/          — existing skills (6 directories — do not modify)
+output/                  — generated artifacts (gitignored, created on first run)
+VAULT/                   — Claude Code session memory (obsidian-vault-workflow protocol)
+```

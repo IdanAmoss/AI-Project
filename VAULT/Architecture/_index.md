@@ -14,3 +14,10 @@ One reference note per real file in the CreativeAgent project root and `.claude/
 - [[skill-obsidian-bases]] — skill for authoring `.base` files (Obsidian database views).
 - [[skill-obsidian-markdown]] — skill for Obsidian-flavored Markdown syntax (wikilinks, callouts, embeds).
 - [[skill-obsidian-vault-workflow]] — the mandatory read/write protocol that governs this very vault.
+- [[obsidian-core-plugins-json]] — which Obsidian core plugins are enabled (notably: bases, graph, sync).
+- [[obsidian-app-json]] — Obsidian app-level editor settings (currently empty / factory defaults).
+- [[obsidian-appearance-json]] — Obsidian theme and font settings (currently empty / factory defaults).
+- [[obsidian-workspace-json]] — Obsidian panel layout snapshot; ephemeral, rewritten on every vault close.
+- [[knowledge-base]] — the `knowledge/` directory: 8 sales KB files agents read (Alteryx value, portfolio, MEDDICC, personas, ICP, deal log, win/loss, watchlist).
+- [[agents]] — the 6 `.claude/agents/` files: PULSE, SCOUT, PREP, DEALS, COACH, Orchestrator.
+- [[commands]] — the 6 `.claude/commands/` slash commands that route to agents.
